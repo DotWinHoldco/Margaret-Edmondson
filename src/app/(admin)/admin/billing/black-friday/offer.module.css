@@ -75,7 +75,7 @@
 .receipt button { margin-top: .75rem; }
 .dialog { margin: auto; width: min(92vw, 30rem); max-height: 88dvh; overflow-y: auto; padding: clamp(1.3rem, 4vw, 2rem); border: 1px solid #d2d7c9; border-radius: .65rem; color: #20382a; background: #fffef7; box-shadow: 0 20px 90px #102b2038; }
 .dialog::backdrop { background: rgb(15 30 21 / 62%); }
-.dialog form { display: grid; gap: .8rem; }
+.dialog form, .checkoutPreview { display: grid; gap: .8rem; }
 .dialog h2 { font: 500 2rem/1.06 var(--font-cormorant, Georgia), serif; }
 .dialogKicker, .fineprint { color: #506454; font-size: .87rem; }
 .total { display: flex; justify-content: space-between; align-items: baseline; padding: .7rem 0; border-block: 1px solid #d2d7c9; }

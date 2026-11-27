@@ -81,6 +81,30 @@ it('opens an agreement without submitting a payment, then records an affirmative
   } finally { vi.unstubAllGlobals(); vi.restoreAllMocks() }
 })
 
+it('lets the reviewer preview both buttons for each plan without submitting a billing request', () => {
+  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-27T18:00:00Z'))
+  const fetcher = vi.fn()
+  vi.stubGlobal('fetch', fetcher)
+  try {
+    render(<LiveOffer initial={{ ...initial, role: 'reviewer' }} />)
+    const signatures = screen.getAllByRole('button', { name: /take the black friday offer/i })
+    const checkouts = screen.getAllByRole('button', { name: /pay with a different card or klarna/i })
+    expect(signatures).toHaveLength(2)
+    expect(checkouts).toHaveLength(2)
+    for (const [index, amount] of ['$873', '$1,164'].entries()) {
+      fireEvent.click(signatures[index])
+      const authorize = screen.getByRole('button', { name: 'Sign & authorize ' + amount }) as HTMLButtonElement
+      expect(authorize.disabled).toBe(true)
+      expect((screen.getByLabelText('Type your full name to sign') as HTMLInputElement).disabled).toBe(true)
+      fireEvent.click(screen.getByRole('button', { name: 'Back to offers' }))
+      fireEvent.click(checkouts[index])
+      expect(screen.getByRole('dialog', { name: 'Stripe Checkout' }).textContent).toContain(amount)
+      fireEvent.click(screen.getByRole('button', { name: 'Close preview' }))
+    }
+    expect(fetcher).not.toHaveBeenCalled()
+  } finally { vi.unstubAllGlobals(); vi.restoreAllMocks() }
+})
+
 it('requires the signed-in recipient or assigned reviewer even on the published page', async () => {
   const rpc = vi.fn().mockResolvedValueOnce({data:null,error:{code:'42501'}}).mockResolvedValueOnce({data:initial,error:null})
   vi.mocked(requireAdminPage).mockResolvedValue({supabase:{rpc}} as unknown as Awaited<ReturnType<typeof requireAdminPage>>)

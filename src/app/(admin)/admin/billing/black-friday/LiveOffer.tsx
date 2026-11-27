@@ -9,7 +9,8 @@ import styles from './offer.module.css'
 /** Show the signed agreement and hosted alternatives on the same private offer. */
 export default function LiveOffer({ initial }: { initial: OfferState }) {
   const [state, setState] = useState(initial)
-  const [plan, setPlan] = useState<PlanId | null>(null)
+  const [activeDialog, setActiveDialog] = useState<{ plan: PlanId; kind: 'signature' | 'checkout' } | null>(null)
+  const plan = activeDialog?.plan
   const [name, setName] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -27,7 +28,7 @@ export default function LiveOffer({ initial }: { initial: OfferState }) {
     else dialog.current?.close()
   }, [plan, state.open])
   async function submit(action: 'signature' | 'checkout', id: PlanId) {
-    if (sending.current) return
+    if (reviewer || sending.current) return
     sending.current = true
     setBusy(true)
     setError('')
@@ -39,7 +40,7 @@ export default function LiveOffer({ initial }: { initial: OfferState }) {
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || 'Please refresh to check the status of your offer.')
       setState(result)
-      setPlan(null)
+      setActiveDialog(null)
       if (action === 'checkout') {
         window.location.assign(liveOfferCheckoutUrl(result.checkoutUrl))
       }
@@ -61,26 +62,32 @@ export default function LiveOffer({ initial }: { initial: OfferState }) {
   </section> : !state.open ? <section className={styles.receipt}><h2>Offer ended</h2><p>This offer closed at midnight Central on November 27.</p></section> : null
 
   return <>
-    <AnnualOffer artworkSrc="/margaret-edmondson/flower-power-offer.webp" receipt={receipt} actions={id =>
-      reviewer ? <span>Awaiting Margaret’s selection</span> : <>
-        <button type="button" className={styles.cardButton} disabled={busy} onClick={() => { setName(''); setError(''); setPlan(id) }}>
+    <AnnualOffer artworkSrc="/margaret-edmondson/flower-power-offer.webp" receipt={receipt} reviewerPreview={reviewer && !receipt} actions={id => <>
+        <button type="button" className={styles.cardButton} disabled={busy} onClick={() => { setName(''); setError(''); setActiveDialog({ plan: id, kind: 'signature' }) }}>
           Take the Black Friday Offer<small>Use my card on file →</small>
         </button>
-        {state.checkoutReady[id] && <button type="button" className={styles.klarnaOption} disabled={busy} onClick={() => submit('checkout', id)}>Pay with a different card or Klarna</button>}
+        {state.checkoutReady[id] && <button type="button" className={styles.klarnaOption} disabled={busy} onClick={() => reviewer ? setActiveDialog({ plan: id, kind: 'checkout' }) : submit('checkout', id)}>Pay with a different card or Klarna</button>}
       </>} />
     {error && !plan && <p role="alert" className={styles.error}>{error}</p>}
-    <dialog ref={dialog} className={styles.dialog} aria-labelledby="signature-title" onClose={() => setPlan(null)} onCancel={event => { if (busy) event.preventDefault() }}>
-      {plan && <form onSubmit={event => { event.preventDefault(); void submit('signature', plan) }}>
-        <p className={styles.dialogKicker}>ArtByME · Billing authorization</p>
-        <h2 id="signature-title">Reserve your {plan === 'annual' ? 'free three months' : 'free second year'}</h2>
+    <dialog ref={dialog} className={styles.dialog} aria-labelledby="offer-dialog-title" onClose={() => setActiveDialog(null)} onCancel={event => { if (busy) event.preventDefault() }}>
+      {plan && activeDialog?.kind === 'checkout' && <div className={styles.checkoutPreview}>
+        <p className={styles.dialogKicker}>Billing reviewer preview</p>
+        <h2 id="offer-dialog-title">Stripe Checkout</h2>
+        <div className={styles.total}><span>{plans[plan].title}</span><strong>{dollars(plans[plan].price)}</strong></div>
+        <p>Margaret’s button opens secure Stripe Checkout for this amount. She can pay with a different card or select Klarna to see her payment options.</p>
+        <button type="button" className={styles.dismiss} onClick={() => setActiveDialog(null)}>Close preview</button>
+      </div>}
+      {plan && activeDialog?.kind === 'signature' && <form onSubmit={event => { event.preventDefault(); void submit('signature', plan) }}>
+        <p className={styles.dialogKicker}>{reviewer ? 'Billing reviewer preview' : 'ArtByME · Billing authorization'}</p>
+        <h2 id="offer-dialog-title">Reserve your {plan === 'annual' ? 'free three months' : 'free second year'}</h2>
         <div className={styles.total}><span>Authorized charge</span><strong>{dollars(plans[plan].price)}</strong></div>
         <p>{plan === 'annual' ? state.annualTerms : state.twoYearTerms}</p>
         <label htmlFor="offer-signature">Type your full name to sign</label>
-        <input id="offer-signature" className={styles.signature} autoComplete="name" autoFocus required minLength={2} maxLength={100} value={name} onChange={event => setName(event.target.value)} />
-        <p className={styles.fineprint}>Your typed name is your electronic signature. DotWin will process this charge manually.</p>
+        <input id="offer-signature" className={styles.signature} autoComplete="name" autoFocus={!reviewer} disabled={reviewer} required minLength={2} maxLength={100} value={name} onChange={event => setName(event.target.value)} />
+        <p className={styles.fineprint}>{reviewer ? 'Only Margaret can sign this agreement from her account.' : 'Your typed name is your electronic signature. DotWin will process this charge manually.'}</p>
         {error && <p role="alert" className={styles.error}>{error}</p>}
-        <button className={styles.cardButton} type="submit" disabled={busy || name.trim().length < 2}>{busy ? 'Saving…' : 'Sign & authorize ' + dollars(plans[plan].price)}</button>
-        <button type="button" className={styles.dismiss} disabled={busy} onClick={() => setPlan(null)}>Back to offers</button>
+        <button className={styles.cardButton} type="submit" disabled={reviewer || busy || name.trim().length < 2}>{busy ? 'Saving…' : 'Sign & authorize ' + dollars(plans[plan].price)}</button>
+        <button type="button" className={styles.dismiss} disabled={busy} onClick={() => setActiveDialog(null)}>Back to offers</button>
       </form>}
     </dialog>
   </>

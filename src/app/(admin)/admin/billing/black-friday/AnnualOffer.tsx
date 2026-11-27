@@ -3,12 +3,12 @@ import { dollars, monthlyCents, plans, type CheckoutLinks, type PlanId } from '.
 import styles from './offer.module.css'
 
 /** Show the savings first and let Margaret explicitly choose how to pay for each plan. */
-export default function AnnualOffer({ artworkSrc, links = {}, actions, receipt }: { artworkSrc: string; links?: CheckoutLinks; actions?: (id: PlanId) => ReactNode; receipt?: ReactNode }) {
+export default function AnnualOffer({ artworkSrc, links = {}, actions, receipt, reviewerPreview = false }: { artworkSrc: string; links?: CheckoutLinks; actions?: (id: PlanId) => ReactNode; receipt?: ReactNode; reviewerPreview?: boolean }) {
   return (
     <article className={styles.offer} data-studio-offer="">
       <header className={styles.masthead}>
         <div className={styles.wordmark}>ArtByME <span>Studio billing</span></div>
-        <span className={styles.preview}>{actions ? 'Private studio offer' : 'Private preview'}</span>
+        <span className={styles.preview}>{reviewerPreview ? 'Billing reviewer preview' : actions ? 'Private studio offer' : 'Private preview'}</span>
       </header>
       <div className={styles.spread}>
         <figure className={styles.art}>
@@ -18,7 +18,7 @@ export default function AnnualOffer({ artworkSrc, links = {}, actions, receipt }
         </figure>
         <section className={styles.letter} aria-labelledby="offer-title">
           <h1 id="offer-title">Black Friday for ArtByME</h1>
-          <p className={styles.intro}>Margaret, choose how much you’d like to save on website hosting and consulting for your studio.</p>
+          <p className={styles.intro}>{reviewerPreview ? 'You can preview both checkout options here. Margaret can sign or pay from her account.' : 'Margaret, choose how much you’d like to save on website hosting and consulting for your studio.'}</p>
           {!receipt && <div className={styles.clockBand}>
             <span>Ends at midnight <strong>Central Time</strong></span>
             {createElement('studio-offer-clock', {
