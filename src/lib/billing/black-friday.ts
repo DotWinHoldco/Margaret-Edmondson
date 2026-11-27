@@ -20,3 +20,11 @@ export async function readOffer(db: Awaited<ReturnType<typeof import('@/lib/supa
   if (error && error.code !== '42501') throw new Error('Offer unavailable')
   return data as OfferState | null
 }
+
+/** Accept Stripe's current and legacy hosted pages and keep their session fragments intact. */
+export function liveOfferCheckoutUrl(value: unknown): string {
+  if (typeof value !== 'string' || !/^https:\/\/checkout\.stripe\.com\/[cg]\/pay\/cs_live_[A-Za-z0-9]+(?:[?#]\S*)?$/.test(value)) {
+    throw new Error('Please refresh to reopen Stripe Checkout.')
+  }
+  return value
+}

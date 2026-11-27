@@ -16,7 +16,8 @@ it('binds signatures and checkout to one invitee and makes the first selection i
       insert into auth.users values ('${owner}'),('${reviewer}'),('${other}'); insert into public.profiles select id,'admin' from auth.users;`)
     const migration = readFileSync('supabase/migrations/20261127171000_studio_black_friday_authorization.sql','utf8')
     await db.exec(migration.replaceAll('clock_timestamp()', 'public.test_clock()'))
-    await db.query("insert into public.studio_bf_offer values('studio-2026',$1,$2,'1234','2026-12-14','2026-11-28 06:00Z','https://checkout.stripe.com/c/pay/cs_live_fixture',null)",[owner,reviewer])
+    await db.exec(readFileSync('supabase/migrations/20261127215000_studio_hosted_checkout_paths.sql', 'utf8'))
+    await db.query("insert into public.studio_bf_offer values('studio-2026',$1,$2,'1234','2026-12-14','2026-11-28 06:00Z','https://checkout.stripe.com/g/pay/cs_live_fixture#hosted',null)",[owner,reviewer])
     await db.exec("set role authenticated; set test.now='2026-11-28 05:59:59Z'")
     const act = async (id: string, action: string, plan: string|null = null, name: string|null = null) => {
       await db.query("select set_config('test.uid',$1,false)",[id])

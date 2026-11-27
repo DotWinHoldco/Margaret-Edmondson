@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { deadline, type OfferState } from '@/lib/billing/black-friday'
+import { deadline, liveOfferCheckoutUrl, type OfferState } from '@/lib/billing/black-friday'
 import AnnualOffer from './AnnualOffer'
 import { plans, dollars, type PlanId } from './offer'
 import styles from './offer.module.css'
@@ -41,9 +41,7 @@ export default function LiveOffer({ initial }: { initial: OfferState }) {
       setState(result)
       setPlan(null)
       if (action === 'checkout') {
-        const url = new URL(result.checkoutUrl)
-        if (url.origin !== 'https://checkout.stripe.com' || !url.pathname.startsWith('/c/pay/cs_live_')) throw new Error('Please refresh to reopen Stripe Checkout.')
-        window.location.assign(url.href)
+        window.location.assign(liveOfferCheckoutUrl(result.checkoutUrl))
       }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Please refresh to check your selection.')

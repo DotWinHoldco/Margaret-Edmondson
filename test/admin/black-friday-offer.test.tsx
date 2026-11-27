@@ -8,7 +8,7 @@ import BlackFridayPage from '@/app/(admin)/admin/billing/black-friday/page'
 import { plans, testPaymentLink } from '@/app/(admin)/admin/billing/black-friday/offer'
 import LiveOffer from '@/app/(admin)/admin/billing/black-friday/LiveOffer'
 import { fireEvent } from '@testing-library/react'
-import type { OfferState } from '@/lib/billing/black-friday'
+import { liveOfferCheckoutUrl, type OfferState } from '@/lib/billing/black-friday'
 import { requireAdminPage } from '@/lib/auth/admin-page-guard'
 import { provisionPreview } from '../../scripts/black-friday/hosted-preview.mjs'
 
@@ -55,6 +55,15 @@ const initial: OfferState = {
   last4:'1234', open:true, role:'recipient', serviceStart:'2026-12-14', annualTerms:'Authorize $873 and annual renewal.', twoYearTerms:'Authorize $1,164 once.',
   checkoutUrl:null, selection:null, checkoutReady:{annual:true,twoYear:true},
 }
+
+it('preserves both live Stripe checkout formats and their session fragments', () => {
+  for (const family of ['g','c']) {
+    const hosted = 'https://checkout.stripe.com/' + family + '/pay/cs_live_fixture#checkoutDetails'
+    expect(liveOfferCheckoutUrl(hosted)).toBe(hosted)
+  }
+  expect(() => liveOfferCheckoutUrl('https://checkout.stripe.com.invalid/g/pay/cs_live_fixture')).toThrow()
+  expect(() => liveOfferCheckoutUrl('https://checkout.stripe.com/g/pay/cs_test_fixture')).toThrow()
+})
 
 it('opens an agreement without submitting a payment, then records an affirmative signature', async () => {
   vi.spyOn(Date,'now').mockReturnValue(Date.parse('2026-11-27T18:00:00Z'))
