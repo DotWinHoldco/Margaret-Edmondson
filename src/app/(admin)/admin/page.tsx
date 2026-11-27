@@ -1,3 +1,4 @@
+import OfferBanner from './billing/black-friday/OfferBanner'
 import DashboardOverview from '@/components/admin/DashboardOverview'
 import { createClient } from '@/lib/supabase/server'
 import type { Metadata } from 'next'
@@ -51,6 +52,7 @@ export default async function AdminDashboard() {
 
   return (
     <DashboardOverview>
+      <OfferBanner />
       <ProjectHubClient
         initialFeedback={feedbackItems}
         initialWorkRequests={workRequests}

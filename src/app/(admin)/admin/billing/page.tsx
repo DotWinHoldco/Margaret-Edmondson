@@ -1,3 +1,4 @@
+import OfferBanner from './black-friday/OfferBanner'
 // Authored by DotWin
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -12,6 +13,7 @@ export default async function BillingPage() {
 
   return (
     <div className="max-w-3xl space-y-6">
+      <OfferBanner />
       <div>
         <Link href="/admin/settings" className="font-body text-sm text-teal hover:underline">
           ← Settings

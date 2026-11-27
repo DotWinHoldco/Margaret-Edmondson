@@ -1,0 +1,86 @@
+.offer {
+  --ink: #1f322a;
+  --green: #204333;
+  --honey: #fcdfa0;
+  --rule: #d2d7c9;
+  color: var(--ink);
+  max-width: 80rem;
+  margin: auto;
+  container-type: inline-size;
+  font: 400 1rem/1.5 var(--font-source-sans, "Trebuchet MS"), Arial, sans-serif;
+}
+.offer *, .offer *::after, .offer *::before { box-sizing: border-box; }
+.offer h1, .offer h2, .offer p, .offer figure { margin: 0; }
+.masthead, .wordmark, .row, .price { display: flex; align-items: center; }
+.masthead { justify-content: space-between; gap: 1rem; padding: .45rem 0 1.4rem; }
+.wordmark { gap: 1.05rem; font: 600 2.2rem/1.1 var(--font-cormorant, Georgia), serif; letter-spacing: -.05em; }
+.wordmark span, .preview { font: 500 .88rem/1.2 var(--font-source-sans, Arial), sans-serif; letter-spacing: 0; }
+.wordmark span { padding-left: 1rem; border-left: 1px solid #c7cdbe; }
+.preview { border: 1px solid #c1cfbd; color: #3a5040; border-radius: 2rem; padding: .38rem .72rem; }
+.spread { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.38fr); align-items: stretch; overflow: hidden; border: 1px solid var(--rule); background: #fffffa; border-radius: 8px; box-shadow: 0 12px 42px #30432b0e; }
+.art { background: var(--green); display: flex; flex-direction: column; justify-content: center; padding: clamp(1.15rem,2.6cqi,2.7rem); gap: .95rem; color: #fffae7; }
+.art img { width: 100%; height: auto; display: block; padding: .6rem; background: #fffced; box-shadow: 0 6px 22px #071c1280; transform: rotate(-1.4deg); }
+.art figcaption { padding: .5rem .15rem 0; }
+.art cite { display: block; font: italic 1.8rem/1.15 var(--font-cormorant, Georgia), serif; }
+.art figcaption span { display: block; font-size: .87rem; margin-top: .25rem; color: #e4eadb; }
+.letter { padding: clamp(1.5rem,3.35cqi,3.1rem); }
+.offer h1 { font: 500 clamp(2.35rem,4.2cqi,3.7rem)/1.02 var(--font-cormorant, Georgia), serif; letter-spacing: -.045em; }
+.offer .intro { max-width: 52ch; color: #405246; margin: .6rem 0 1.1rem; }
+.clockBand { background: #214532; color: #fffdf0; border-radius: 4px; padding: .65rem .9rem; display: flex; align-items: center; justify-content: space-between; gap: .45rem 1rem; flex-wrap: wrap; }
+.clockBand span { font-size: .94rem; }
+.clockBand studio-offer-clock { color: var(--honey); font-weight: 700; font-size: 1.14rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.choices { display: grid; gap: .85rem; margin-top: 1rem; }
+.choice { padding: 1.1rem 1.25rem; border: 1px solid var(--rule); border-radius: 5px; background: #fafbf5; }
+.choice + .choice { border-color: #d5bb7e; background: #fff6e1; }
+.row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .2rem .7rem; color: #466047; font-size: .9rem; }
+.row strong { font-weight: 700; }
+.offer h2 { font: 750 clamp(1.65rem,3.3cqi,2.7rem)/1.03 var(--font-source-sans, Arial), sans-serif; letter-spacing: -.048em; margin: .55rem 0 .8rem; text-wrap: balance; }
+.purchase { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; }
+.price { gap: .55rem; align-items: baseline; font-variant-numeric: tabular-nums; }
+.price strong { font: 600 1.85rem/1.1 var(--font-cormorant, Georgia), serif; }
+.price s, .terms, .footer { color: #536253; font-size: .9rem; }
+.offer .terms { margin-top: .2rem; }
+.actions { display: grid; justify-items: center; min-width: 8.15rem; }
+.cardButton { display: block; width: 100%; text-align: center; background: var(--green); color: white; text-decoration: none; padding: .62rem .95rem; border-radius: 4px; font-weight: 600; }
+.cardButton:hover { background: #315b42; }
+.klarnaOption { color: var(--green); font-size: .91rem; text-underline-offset: 3px; padding: .33rem .3rem; }
+.offer a:focus-visible { outline: 3px solid #986916; outline-offset: 3px; }
+.offer[data-expired] .actions { display: none; }
+.offer .footer { margin-top: .95rem; }
+@container (max-width: 55rem) {
+  .spread { grid-template-columns: minmax(0,.64fr) minmax(0,1.36fr); }
+}
+@container (max-width: 46rem) {
+  .spread { grid-template-columns: minmax(0,1fr); }
+  .art { flex-flow: row nowrap; align-items: center; justify-content: flex-start; padding: 1rem 1.35rem; gap: 1.15rem; }
+  .art img { width: min(32%,8.5rem); padding: .28rem; }
+  .art figcaption { padding: 0; }
+  .letter { padding: 1.5rem 1.1rem; }
+}
+@container (max-width: 31rem) {
+  .choice { padding: .95rem; }
+  .actions { width: 100%; margin-top: .35rem; }
+  .wordmark { gap: .5rem; font-size: 1.65rem; }
+  .wordmark span { padding-left: .5rem; }
+  .wordmark span, .preview { font-size: .77rem; }
+}
+.actions { width: 100%; justify-items: stretch; margin-top: .55rem; }
+.cardButton { border: 0; cursor: pointer; font: 650 1rem/1.3 var(--font-source-sans, Arial), sans-serif; }
+.cardButton small { display: block; font-size: .89rem; font-weight: 400; color: #e4eadb; }
+.klarnaOption, .dismiss { background: transparent; border: 0; text-decoration: underline; cursor: pointer; min-height: 42px; }
+.cardButton:disabled { opacity: .58; cursor: default; }
+.offer button:focus-visible, .dialog :focus-visible { outline: 3px solid #946b19; outline-offset: 3px; }
+.receipt { margin-top: 1rem; padding: 1.25rem; border: 1px solid var(--rule); background: #f6f8ee; border-radius: .4rem; }
+.offer .receipt p { margin-top: .7rem; }
+.receipt button { margin-top: .75rem; }
+.dialog { margin: auto; width: min(92vw, 30rem); max-height: 88dvh; overflow-y: auto; padding: clamp(1.3rem, 4vw, 2rem); border: 1px solid #d2d7c9; border-radius: .65rem; color: #20382a; background: #fffef7; box-shadow: 0 20px 90px #102b2038; }
+.dialog::backdrop { background: rgb(15 30 21 / 62%); }
+.dialog form { display: grid; gap: .8rem; }
+.dialog h2 { font: 500 2rem/1.06 var(--font-cormorant, Georgia), serif; }
+.dialogKicker, .fineprint { color: #506454; font-size: .87rem; }
+.total { display: flex; justify-content: space-between; align-items: baseline; padding: .7rem 0; border-block: 1px solid #d2d7c9; }
+.total strong { font-size: 1.5rem; }
+.dialog label { font-weight: 600; }
+.signature { width: 100%; border: 0; border-bottom: 2px solid #566c58; background: #f6f7ef; padding: .25rem .6rem; color: #213e30; font: 500 2rem/1.5 var(--font-dancing-script, "Brush Script MT"), cursive; }
+.dialog .cardButton { background: #204333; color: white; }
+.error { color: #8f2e1a; margin-top: .6rem; }

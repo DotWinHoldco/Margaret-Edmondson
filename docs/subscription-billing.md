@@ -50,3 +50,22 @@ Reused checkout: `workspaces/festive-production`, branch
 `DotWin-cx/margaret-subscription-billing`. Owner/task: DotWin, native ArtByME billing.
 Retain source/docs after release; remove only task-created inactive generated output.
 Remote production builds reuse the existing dependencies and avoid local build output.
+
+## Black Friday studio plans
+
+The private production route is `/admin/billing/black-friday`. Margaret sees the
+offer on her dashboard and billing page. The assigned billing reviewer can read
+the recorded selection at the same URL. Sign-in preserves the offer destination.
+
+Margaret can authorize $873 for an annual subscription or $1,164 for two years
+prepaid. Typing her name and pressing the amount-specific authorization button
+stores the agreement, exact text, amount, actor and timestamp. This action does
+not initiate a charge. DotWin processes the saved-card charge manually once
+and updates the existing subscription, preserving her already-paid month.
+
+Alternate checkout uses an individual, single-use Stripe Checkout Session for
+each term on the main merchant. The database only releases the selected session
+after atomically recording the checkout path. An opened session is not proof of
+payment. For a checkout selection, verify the payment has succeeded in Stripe
+and apply the existing subscription change without charging the card again.
+All new selections close at midnight Chicago time at the end of November 27.

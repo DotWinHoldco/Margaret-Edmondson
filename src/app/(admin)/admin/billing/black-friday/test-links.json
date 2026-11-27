@@ -1,0 +1,10 @@
+{
+  "annual": {
+    "card": "https://buy.stripe.com/test_cNibJ15OeaTu6C42ONbMQ00",
+    "klarna": "https://buy.stripe.com/test_4gM14n0tU0eQ7G89dbbMQ02"
+  },
+  "twoYear": {
+    "card": "https://buy.stripe.com/test_cNicN55OeaTu3pS1KJbMQ03",
+    "klarna": "https://buy.stripe.com/test_bJecN5a4u9Pqe4wfBzbMQ01"
+  }
+}
