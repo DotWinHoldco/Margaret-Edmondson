@@ -1,4 +1,6 @@
 // Authored by DotWin
+export const deadline = '2026-11-30T17:00:00-06:00'
+export const deadlineLabel = 'Monday, November 30 at 5:00 p.m. Central'
 export const monthlyCents = 9_700
 export const plans = {
   annual: { months: 12, paidMonths: 9, price: monthlyCents * 9, title: 'One year' },

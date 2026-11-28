@@ -1,9 +1,9 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { deadline, liveOfferCheckoutUrl, type OfferState } from '@/lib/billing/black-friday'
+import { liveOfferCheckoutUrl, type OfferState } from '@/lib/billing/black-friday'
 import AnnualOffer from './AnnualOffer'
-import { plans, dollars, type PlanId } from './offer'
+import { deadline, deadlineLabel, plans, dollars, type PlanId } from './offer'
 import styles from './offer.module.css'
 
 /** Show the signed agreement and hosted alternatives on the same private offer. */
@@ -12,6 +12,7 @@ export default function LiveOffer({ initial }: { initial: OfferState }) {
   const [activeDialog, setActiveDialog] = useState<{ plan: PlanId; kind: 'signature' | 'checkout' } | null>(null)
   const plan = activeDialog?.plan
   const [name, setName] = useState('')
+  const [showExtension, setShowExtension] = useState(true)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -27,6 +28,11 @@ export default function LiveOffer({ initial }: { initial: OfferState }) {
     if (plan && state.open) dialog.current?.showModal()
     else dialog.current?.close()
   }, [plan, state.open])
+  useEffect(() => {
+    if (!state.open || selection) return
+    const timer = setTimeout(() => setShowExtension(false), 10000)
+    return () => clearTimeout(timer)
+  }, [state.open, selection])
   async function submit(action: 'signature' | 'checkout', id: PlanId) {
     if (reviewer || sending.current) return
     sending.current = true
@@ -59,15 +65,19 @@ export default function LiveOffer({ initial }: { initial: OfferState }) {
       <p>{reviewer ? 'Verify the completed payment in the main Stripe account before updating the subscription. Opening checkout does not authorize a separate charge.' : 'Stripe will send a receipt after successful payment. DotWin will apply the prepaid term to your subscription.'}</p>
       {state.open && !reviewer && <button type="button" className={styles.cardButton} disabled={busy} onClick={() => submit('checkout', selection.plan)}>Return to Stripe Checkout</button>}
     </>}
-  </section> : !state.open ? <section className={styles.receipt}><h2>Offer ended</h2><p>This offer closed at midnight Central on November 27.</p></section> : null
+  </section> : !state.open ? <section className={styles.receipt}><h2>Offer ended</h2><p>This offer closed on {deadlineLabel}.</p></section> : null
 
   return <>
     <AnnualOffer artworkSrc="/margaret-edmondson/flower-power-offer.webp" receipt={receipt} reviewerPreview={reviewer && !receipt} actions={id => <>
         <button type="button" className={styles.cardButton} disabled={busy} onClick={() => { setName(''); setError(''); setActiveDialog({ plan: id, kind: 'signature' }) }}>
-          Take the Black Friday Offer<small>Use my card on file →</small>
+          Take the Cyber Monday Offer<small>Use my card on file →</small>
         </button>
         {state.checkoutReady[id] && <button type="button" className={styles.klarnaOption} disabled={busy} onClick={() => reviewer ? setActiveDialog({ plan: id, kind: 'checkout' }) : submit('checkout', id)}>Pay with a different card or Klarna</button>}
       </>} />
+    {showExtension && state.open && !selection && !plan && <aside className={styles.extensionToast} role="status">
+      <span>We’ve extended your offer through Cyber Monday at 5 p.m. Central.</span>
+      <button type="button" aria-label="Dismiss extension notice" onClick={() => setShowExtension(false)}>×</button>
+    </aside>}
     {error && !plan && <p role="alert" className={styles.error}>{error}</p>}
     <dialog ref={dialog} className={styles.dialog} aria-labelledby="offer-dialog-title" onClose={() => setActiveDialog(null)} onCancel={event => { if (busy) event.preventDefault() }}>
       {plan && activeDialog?.kind === 'checkout' && <div className={styles.checkoutPreview}>

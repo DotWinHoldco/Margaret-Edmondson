@@ -1,5 +1,5 @@
 import { createElement, type ReactNode } from 'react'
-import { dollars, monthlyCents, plans, type CheckoutLinks, type PlanId } from './offer'
+import { deadline, deadlineLabel, dollars, monthlyCents, plans, type CheckoutLinks, type PlanId } from './offer'
 import styles from './offer.module.css'
 
 /** Show the savings first and let Margaret explicitly choose how to pay for each plan. */
@@ -17,14 +17,14 @@ export default function AnnualOffer({ artworkSrc, links = {}, actions, receipt, 
           <figcaption><cite>Flower Power</cite><span>Margaret Edmondson · Acrylic on canvas</span></figcaption>
         </figure>
         <section className={styles.letter} aria-labelledby="offer-title">
-          <h1 id="offer-title">Black Friday for ArtByME</h1>
+          <h1 id="offer-title">Cyber Monday for ArtByME</h1>
           <p className={styles.intro}>{reviewerPreview ? 'You can preview both checkout options here. Margaret can sign or pay from her account.' : 'Margaret, choose how much you’d like to save on website hosting and consulting for your studio.'}</p>
           {!receipt && <div className={styles.clockBand}>
-            <span>Ends at midnight <strong>Central Time</strong></span>
+            <span>Offer ends <strong>{deadlineLabel}</strong></span>
             {createElement('studio-offer-clock', {
-              role: 'timer', 'aria-live': 'off', 'aria-label': 'Time left in the Black Friday offer',
-              'data-deadline': '2026-11-28T00:00:00-06:00',
-            }, 'November 27')}
+              role: 'timer', 'aria-live': 'off', 'aria-label': 'Time left in the Cyber Monday offer',
+              'data-deadline': deadline,
+            }, 'November 30')}
           </div>}
           {receipt || <div className={styles.choices}>
             {(Object.keys(plans) as PlanId[]).map(id => {

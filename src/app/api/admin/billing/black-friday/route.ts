@@ -1,3 +1,4 @@
+import { deadlineLabel } from '@/app/(admin)/admin/billing/black-friday/offer'
 import { z } from 'zod'
 import { requireAdmin } from '@/lib/auth/require-admin'
 
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
   if (!error) return Response.json(data, { headers })
   const messages: Record<string, string> = {
     already_selected: 'You already chose an offer. Refresh to see your selection.',
-    offer_ended: 'This offer ended at midnight Central.',
+    offer_ended: 'This offer ended on ' + deadlineLabel + '.',
     invalid_name: 'Please type your full name.',
     checkout_unavailable: 'Stripe Checkout is currently unavailable. You can still authorize your card on file.',
   }

@@ -5,7 +5,7 @@ import { requireAdminPage } from '@/lib/auth/admin-page-guard'
 import { readOffer } from '@/lib/billing/black-friday'
 import LiveOffer from './LiveOffer'
 
-export const metadata: Metadata = { title: 'Your Black Friday studio offer', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: 'Your Cyber Monday studio offer', robots: { index: false, follow: false } }
 
 /** Return the recipient's own offer or the authorized billing team's receipt. */
 export default async function BlackFridayPage() {

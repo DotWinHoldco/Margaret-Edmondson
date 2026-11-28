@@ -1,7 +1,6 @@
 import type { PlanId } from '@/app/(admin)/admin/billing/black-friday/offer'
 
 export const offerPath = '/admin/billing/black-friday'
-export const deadline = '2026-11-28T00:00:00-06:00'
 export type OfferState = {
   role: 'recipient' | 'reviewer'
   open: boolean

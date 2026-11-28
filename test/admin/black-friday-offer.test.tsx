@@ -38,9 +38,9 @@ it('sends each plan straight to its own checkout and accurately states savings a
   expect(screen.getByText('Flower Power')).toBeTruthy()
 })
 
-it('counts down to the end of Black Friday in Chicago, then closes the offer', () => {
+it('counts down to the 5 p.m. on Cyber Monday in Chicago, then closes the offer', () => {
   vi.useFakeTimers()
-  vi.setSystemTime(new Date('2026-11-28T05:59:58.400Z'))
+  vi.setSystemTime(new Date('2026-11-30T22:59:58.400Z'))
   render(<AnnualOffer artworkSrc="/flower-power.webp" links={links} />)
   const clock = screen.getByRole('timer')
   expect(clock.shadowRoot?.textContent).toBe('00h 00m 02s')
@@ -71,7 +71,7 @@ it('opens an agreement without submitting a payment, then records an affirmative
   vi.stubGlobal('fetch',fetcher)
   try {
     render(<LiveOffer initial={initial} />)
-    fireEvent.click(screen.getAllByRole('button',{name:/take the black friday offer/i})[0])
+    fireEvent.click(screen.getAllByRole('button',{name:/take the cyber monday offer/i})[0])
     expect(fetcher).not.toHaveBeenCalled()
     expect(screen.getByRole('dialog')).toBeTruthy()
     fireEvent.change(screen.getByLabelText('Type your full name to sign'),{target:{value:'Sample Signer'}})
@@ -87,7 +87,10 @@ it('lets the reviewer preview both buttons for each plan without submitting a bi
   vi.stubGlobal('fetch', fetcher)
   try {
     render(<LiveOffer initial={{ ...initial, role: 'reviewer' }} />)
-    const signatures = screen.getAllByRole('button', { name: /take the black friday offer/i })
+    expect(screen.getByRole('status').textContent).toContain('extended your offer')
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss extension notice' }))
+    expect(screen.queryByRole('status')).toBeNull()
+    const signatures = screen.getAllByRole('button', { name: /take the cyber monday offer/i })
     const checkouts = screen.getAllByRole('button', { name: /pay with a different card or klarna/i })
     expect(signatures).toHaveLength(2)
     expect(checkouts).toHaveLength(2)
