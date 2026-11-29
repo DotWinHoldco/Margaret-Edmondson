@@ -82,20 +82,16 @@ it.each(['annual', 'twoYear'] as const)('opens %s checkout in one click without 
   } finally { vi.unstubAllGlobals(); vi.restoreAllMocks() }
 })
 
-it('lets the reviewer preview both plans without selecting one', () => {
+it.each(['annual','twoYear'] as const)('opens %s through the same checkout action for the billing account', async plan => {
   vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-29T18:00:00Z'))
-  const fetcher = vi.fn()
+  const fetcher = vi.fn().mockResolvedValue(Response.json({error: 'Checkout test'}, {status: 409}))
   vi.stubGlobal('fetch', fetcher)
   try {
-    render(<LiveOffer initial={{ ...initial, role: 'reviewer' }} />)
-    const checkouts = screen.getAllByRole('button', {name: /check out with stripe/i})
-    expect(checkouts).toHaveLength(2)
-    for (const [index, amount] of ['$873', '$1,164'].entries()) {
-      fireEvent.click(checkouts[index])
-      expect(screen.getByRole('dialog', { name: 'Stripe Checkout' }).textContent).toContain(amount)
-      fireEvent.click(screen.getByRole('button', { name: 'Close preview' }))
-    }
-    expect(fetcher).not.toHaveBeenCalled()
+    render(<LiveOffer initial={{...initial, role: 'reviewer'}} />)
+    expect(screen.queryByText(/billing reviewer preview/i)).toBeNull()
+    fireEvent.click(screen.getByRole('button', {name: new RegExp('Check out with Stripe for ' + plans[plan].title, 'i')}))
+    expect(await screen.findByRole('alert')).toBeTruthy()
+    expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({action:'checkout',plan})
   } finally { vi.unstubAllGlobals(); vi.restoreAllMocks() }
 })
 

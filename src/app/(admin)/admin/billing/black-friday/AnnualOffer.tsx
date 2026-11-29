@@ -3,12 +3,11 @@ import { deadline, deadlineLabel, dollars, monthlyCents, plans, type CheckoutLin
 import styles from './offer.module.css'
 
 /** Show the savings first and let Margaret explicitly choose how to pay for each plan. */
-export default function AnnualOffer({ artworkSrc, links = {}, actions, receipt, reviewerPreview = false }: { artworkSrc: string; links?: CheckoutLinks; actions?: (id: PlanId) => ReactNode; receipt?: ReactNode; reviewerPreview?: boolean }) {
+export default function AnnualOffer({ artworkSrc, links = {}, actions, receipt }: { artworkSrc: string; links?: CheckoutLinks; actions?: (id: PlanId) => ReactNode; receipt?: ReactNode }) {
   return (
     <article className={styles.offer} data-studio-offer="">
       <header className={styles.masthead}>
         <div className={styles.wordmark}>ArtByME <span>Studio billing</span></div>
-        <span className={styles.preview}>{reviewerPreview ? 'Billing reviewer preview' : actions ? 'Private studio offer' : 'Private preview'}</span>
       </header>
       <div className={styles.spread}>
         <figure className={styles.art}>
@@ -18,7 +17,7 @@ export default function AnnualOffer({ artworkSrc, links = {}, actions, receipt, 
         </figure>
         <section className={styles.letter} aria-labelledby="offer-title">
           <h1 id="offer-title">Cyber Monday for ArtByME</h1>
-          <p className={styles.intro}>{reviewerPreview ? 'You can preview both checkout options here. Margaret can check out from her account.' : 'Margaret, your hosting and consulting normally cost $97 a month. Choose how long you’d like to cover.'}</p>
+          <p className={styles.intro}>Margaret, your hosting and consulting normally cost $97 a month. Choose how long you’d like to cover.</p>
           {!receipt && <div className={styles.clockBand}>
             <span>Offer ends <strong>{deadlineLabel}</strong></span>
             {createElement('studio-offer-clock', {
