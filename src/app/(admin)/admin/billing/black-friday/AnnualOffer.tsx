@@ -18,7 +18,7 @@ export default function AnnualOffer({ artworkSrc, links = {}, actions, receipt, 
         </figure>
         <section className={styles.letter} aria-labelledby="offer-title">
           <h1 id="offer-title">Cyber Monday for ArtByME</h1>
-          <p className={styles.intro}>{reviewerPreview ? 'You can preview both checkout options here. Margaret can sign or pay from her account.' : 'Margaret, choose how much you’d like to save on website hosting and consulting for your studio.'}</p>
+          <p className={styles.intro}>{reviewerPreview ? 'You can preview both checkout options here. Margaret can check out from her account.' : 'Margaret, your hosting and consulting normally cost $97 a month. Choose how long you’d like to cover.'}</p>
           {!receipt && <div className={styles.clockBand}>
             <span>Offer ends <strong>{deadlineLabel}</strong></span>
             {createElement('studio-offer-clock', {
@@ -26,6 +26,10 @@ export default function AnnualOffer({ artworkSrc, links = {}, actions, receipt, 
               'data-deadline': deadline,
             }, 'November 30')}
           </div>}
+          {!receipt && <aside className={styles.klarnaBand}>
+            <strong>Klarna Buy Now, Pay Later</strong>
+            <p>Choose Klarna at Stripe Checkout to spread out the cost and keep your free months. Depending on the plan you qualify for, your payment could be under $97 a month. Klarna shows your payment schedule and any interest before you pay.</p>
+          </aside>}
           {receipt || <div className={styles.choices}>
             {(Object.keys(plans) as PlanId[]).map(id => {
               const plan = plans[id]
@@ -34,11 +38,12 @@ export default function AnnualOffer({ artworkSrc, links = {}, actions, receipt, 
               const checkout = links[id]
               return <section key={id} className={styles.choice} aria-labelledby={'plan-' + id}>
                 <div className={styles.row}><span>{annual ? 'Annual subscription' : 'Two-year package'}</span><strong>Save {dollars(regular - plan.price)}</strong></div>
-                <h2 id={'plan-' + id}>{annual ? 'THREE MONTHS FREE' : 'BUY ONE YEAR, GET A SECOND YEAR FREE'}</h2>
+                <h2 id={'plan-' + id}>{annual ? 'Get 3 months free' : 'Get the second year free'}</h2>
                 <div className={styles.purchase}>
                   <div>
                     <div className={styles.price}><strong>{dollars(plan.price)}</strong><s aria-label={'Regular price ' + dollars(regular)}>{dollars(regular)}</s></div>
-                    <p className={styles.terms}>{annual ? '12 months. Renews at $873 yearly.' : 'One payment covers all 24 months.'}</p>
+                    <p className={styles.value}>{annual ? '$72.75' : '$48.50'}/month averaged over {plan.months} months.</p>
+                    <p className={styles.terms}>{annual ? 'Pay for 9 months, get 12. Renews at $873 per year unless canceled.' : 'Pay for 12 months, get 24. No automatic renewal.'}</p>
                   </div>
                   <div className={styles.actions} data-offer-actions="">
                     {actions ? actions(id) : <>{checkout?.card && <a className={styles.cardButton} href={checkout.card} aria-label={'Pay ' + dollars(plan.price) + ' by card'}>Pay by card</a>}

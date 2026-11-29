@@ -40,6 +40,10 @@ it('binds signatures and checkout to one invitee and makes the first selection i
     await expect(act(owner,'checkout','annual')).rejects.toThrow('already_selected')
     expect((await act(reviewer,'view')).selection).toEqual(signed.selection)
     await db.exec('reset role; delete from public.studio_bf_acceptance; set role authenticated')
+    await db.exec('reset role')
+    await db.exec(readFileSync('supabase/migrations/20261129203000_studio_checkout_only.sql', 'utf8'))
+    await db.exec('set role authenticated')
+    await expect(act(owner,'signature','annual','Sample Signer')).rejects.toThrow('studio_bf_new_acceptance_uses_checkout')
     expect((await act(owner,'checkout','annual')).checkoutUrl).toMatch(/checkout.stripe.com/)
     await expect(act(owner,'signature','annual','Sample Signer')).rejects.toThrow('already_selected')
   } finally { await db.close() }

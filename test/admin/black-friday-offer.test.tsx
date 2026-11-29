@@ -26,10 +26,10 @@ it('sends each plan straight to its own checkout and accurately states savings a
   expect(screen.getByText('Save $291')).toBeTruthy()
   expect(screen.getByText('Save $1,164')).toBeTruthy()
   expect(screen.getByText('$2,328')).toBeTruthy()
-  expect(screen.getByRole('heading', { name: 'THREE MONTHS FREE' })).toBeTruthy()
-  expect(screen.getByRole('heading', { name: 'BUY ONE YEAR, GET A SECOND YEAR FREE' })).toBeTruthy()
-  expect(screen.getByText('12 months. Renews at $873 yearly.')).toBeTruthy()
-  expect(screen.getByText('One payment covers all 24 months.')).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Get 3 months free' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Get the second year free' })).toBeTruthy()
+  expect(screen.getByText('Pay for 9 months, get 12. Renews at $873 per year unless canceled.')).toBeTruthy()
+  expect(screen.getByText('Pay for 12 months, get 24. No automatic renewal.')).toBeTruthy()
   expect(screen.getAllByRole('link').map(link => link.getAttribute('href'))).toEqual([
     links.annual.card, links.annual.klarna, links.twoYear.card, links.twoYear.klarna,
   ])
@@ -65,41 +65,32 @@ it('preserves both live Stripe checkout formats and their session fragments', ()
   expect(() => liveOfferCheckoutUrl('https://checkout.stripe.com/g/pay/cs_test_fixture')).toThrow()
 })
 
-it('opens an agreement without submitting a payment, then records an affirmative signature', async () => {
-  vi.spyOn(Date,'now').mockReturnValue(Date.parse('2026-11-27T18:00:00Z'))
-  const fetcher = vi.fn().mockResolvedValue(Response.json({...initial, selection:{plan:'annual',channel:'signature',name:'Sample Signer',terms:initial.annualTerms,at:'2026-11-27T18:00:00Z'}}))
-  vi.stubGlobal('fetch',fetcher)
+it.each(['annual', 'twoYear'] as const)('opens %s checkout in one click without a signature', async plan => {
+  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-29T18:00:00Z'))
+  const fetcher = vi.fn().mockResolvedValue(Response.json({ error: 'Checkout test' }, {status: 409}))
+  vi.stubGlobal('fetch', fetcher)
   try {
     render(<LiveOffer initial={initial} />)
-    fireEvent.click(screen.getAllByRole('button',{name:/take the cyber monday offer/i})[0])
-    expect(fetcher).not.toHaveBeenCalled()
-    expect(screen.getByRole('dialog')).toBeTruthy()
-    fireEvent.change(screen.getByLabelText('Type your full name to sign'),{target:{value:'Sample Signer'}})
-    fireEvent.click(screen.getByText('Sign & authorize $873'))
-    expect(await screen.findByText('Signed and reserved')).toBeTruthy()
-    expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({action:'signature',plan:'annual',name:'Sample Signer'})
+    const buttons = screen.getAllByRole('button')
+    expect(buttons).toHaveLength(2)
+    expect(screen.getByText('Klarna Buy Now, Pay Later')).toBeTruthy()
+    expect(screen.getByText('$72.75/month averaged over 12 months.')).toBeTruthy()
+    expect(screen.getByText('$48.50/month averaged over 24 months.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', {name: 'Check out with Stripe for ' + plans[plan].title.toLowerCase() + ', ' + (plan === 'annual' ? '$873' : '$1,164')}))
+    expect(await screen.findByRole('alert')).toBeTruthy()
+    expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({action:'checkout',plan})
   } finally { vi.unstubAllGlobals(); vi.restoreAllMocks() }
 })
 
-it('lets the reviewer preview both buttons for each plan without submitting a billing request', () => {
-  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-27T18:00:00Z'))
+it('lets the reviewer preview both plans without selecting one', () => {
+  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-29T18:00:00Z'))
   const fetcher = vi.fn()
   vi.stubGlobal('fetch', fetcher)
   try {
     render(<LiveOffer initial={{ ...initial, role: 'reviewer' }} />)
-    expect(screen.getByRole('status').textContent).toContain('extended your offer')
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss extension notice' }))
-    expect(screen.queryByRole('status')).toBeNull()
-    const signatures = screen.getAllByRole('button', { name: /take the cyber monday offer/i })
-    const checkouts = screen.getAllByRole('button', { name: /pay with a different card or klarna/i })
-    expect(signatures).toHaveLength(2)
+    const checkouts = screen.getAllByRole('button', {name: /check out with stripe/i})
     expect(checkouts).toHaveLength(2)
     for (const [index, amount] of ['$873', '$1,164'].entries()) {
-      fireEvent.click(signatures[index])
-      const authorize = screen.getByRole('button', { name: 'Sign & authorize ' + amount }) as HTMLButtonElement
-      expect(authorize.disabled).toBe(true)
-      expect((screen.getByLabelText('Type your full name to sign') as HTMLInputElement).disabled).toBe(true)
-      fireEvent.click(screen.getByRole('button', { name: 'Back to offers' }))
       fireEvent.click(checkouts[index])
       expect(screen.getByRole('dialog', { name: 'Stripe Checkout' }).textContent).toContain(amount)
       fireEvent.click(screen.getByRole('button', { name: 'Close preview' }))
