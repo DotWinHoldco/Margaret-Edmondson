@@ -26,8 +26,8 @@ it('sends each plan straight to its own checkout and accurately states savings a
   expect(screen.getByText('Save $291')).toBeTruthy()
   expect(screen.getByText('Save $1,164')).toBeTruthy()
   expect(screen.getByText('$2,328')).toBeTruthy()
-  expect(screen.getByRole('heading', { name: 'Get 3 months free' })).toBeTruthy()
-  expect(screen.getByRole('heading', { name: 'Get the second year free' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Get 12 months of hosting for the price of 9. (3 months free)' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Get 24 months of hosting for the price of 12. (12 months free - best deal)' })).toBeTruthy()
   expect(screen.getByText('Pay for 9 months, get 12. Renews at $873 per year unless canceled.')).toBeTruthy()
   expect(screen.getByText('Pay for 12 months, get 24. No automatic renewal.')).toBeTruthy()
   expect(screen.getAllByRole('link').map(link => link.getAttribute('href'))).toEqual([

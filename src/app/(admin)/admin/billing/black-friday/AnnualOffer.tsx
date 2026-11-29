@@ -37,7 +37,9 @@ export default function AnnualOffer({ artworkSrc, links = {}, actions, receipt }
               const checkout = links[id]
               return <section key={id} className={styles.choice} aria-labelledby={'plan-' + id}>
                 <div className={styles.row}><span>{annual ? 'Annual subscription' : 'Two-year package'}</span><strong>Save {dollars(regular - plan.price)}</strong></div>
-                <h2 id={'plan-' + id}>{annual ? 'Get 3 months free' : 'Get the second year free'}</h2>
+                <h2 id={'plan-' + id}>{annual
+                  ? 'Get 12 months of hosting for the price of 9. (3 months free)'
+                  : 'Get 24 months of hosting for the price of 12. (12 months free - best deal)'}</h2>
                 <div className={styles.purchase}>
                   <div>
                     <div className={styles.price}><strong>{dollars(plan.price)}</strong><s aria-label={'Regular price ' + dollars(regular)}>{dollars(regular)}</s></div>
